@@ -1,0 +1,28 @@
+---
+/** CMP-014 InfoSection — one Plan your visit section, text exactly from SCN-049/050/051 (FE-036). */
+interface Props {
+  id: string;
+  heading: string;
+  body: string;
+}
+const { id, heading, body } = Astro.props;
+const hid = `info-${id.toLowerCase()}`;
+---
+
+<section class="info" aria-labelledby={hid}>
+  <h2 id={hid} class="t-section">{heading}</h2>
+  <p class="t-body">{body}</p>
+</section>
+
+<style>
+  .info {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .info + :global(.info) {
+    margin-top: calc(var(--space) * 2.5);
+  }
+  h2 {
+    margin-bottom: 0.5em;
+  }
+</style>

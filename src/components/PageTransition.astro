@@ -1,0 +1,43 @@
+---
+/**
+ * CMP-015 PageTransition — full-screen layer for page transitions (MAR-005, FE-005):
+ * mist #D9DFE2 for ANI-010, page layer #F4F1EA for ANI-013. Ignores input while running.
+ * On the destination page it starts in the end state of the exit animation (set before first
+ * paint by the inline script in BaseLayout) and is removed on bfcache restore (FE-006).
+ */
+---
+
+<div class="page-transition" data-page-transition aria-hidden="true"></div>
+
+<style>
+  .page-transition {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    background: #f4f1ea;
+  }
+  .page-transition[data-kind='mist'] {
+    background: #d9dfe2;
+  }
+  .page-transition[data-kind='plan'] {
+    background: #f4f1ea;
+  }
+  /* Destination page: start covered (end state of the exit animation) */
+  :global(html[data-pt-enter='plan']) .page-transition {
+    background: #f4f1ea;
+    opacity: 1;
+    visibility: visible;
+  }
+  :global(html[data-pt-enter='mist']) .page-transition {
+    background: #d9dfe2;
+    opacity: 1;
+    visibility: visible;
+  }
+  /* ANI-010 reduced motion: one 600 ms opacity change, no mist layer */
+  :global(html[data-pt-enter='mist-reduced']) :global(body) {
+    opacity: 0;
+  }
+</style>

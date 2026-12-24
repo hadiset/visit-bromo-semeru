@@ -1,0 +1,91 @@
+---
+/**
+ * CMP-004 HiddenPage (/madakaripura/) — STB-003: composition SCN-054, video SCN-058 via
+ * MediaLayer with poster EXP-006 (AST-024), SCN-055, SCN-056, back link SCN-057 to #mist (FE-006).
+ * Light header (ANI-014), entry ANI-010, noindex (FE-007).
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MediaLayer from '../../components/MediaLayer.astro';
+import LegibilityScrim from '../../components/LegibilityScrim.astro';
+import c from '../../content/madakaripura.json';
+import { BASE_COLOR, media, url } from '../../config';
+
+// FE-019: the video poster is the LCP element
+const preload = [
+  { media: '(orientation: portrait)', type: 'image/avif', href: media('vbs-ast-024-poster-small.avif') },
+  {
+    media: '(orientation: landscape)',
+    type: 'image/avif',
+    imagesrcset: `${media('vbs-ast-024-poster-large.avif')} 2560w`,
+    imagesizes: '100vw',
+  },
+];
+---
+
+<BaseLayout
+  page="madakaripura"
+  title={c.meta.title}
+  description={c.meta.description}
+  headerTone="light"
+  headerScrim="madakaripura"
+  footerTone="light"
+  footerBackground={BASE_COLOR.madakaripura}
+  htmlBackground={BASE_COLOR.madakaripura}
+  preload={preload}
+  noindex
+>
+  <div class="canyon" style={`background-color: ${BASE_COLOR.madakaripura}`} data-scrim-frame>
+    <MediaLayer ast="ast-024" kind="poster" alt={c.alt} priority="high" video="ast-024" videoMode="after-load" />
+    <LegibilityScrim id="mk-bottom" />
+    <div class="canyon-text tone-light shadow-light">
+      <h1 class="t-title" data-reveal="title" data-scrim-text="mk-bottom">{c.title}</h1>
+      <p class="t-body" data-reveal="body" data-scrim-text="mk-bottom">{c.body}</p>
+      <p class="back" data-reveal="body">
+        <a class="t-action" href={url('#mist')} data-scrim-text="mk-bottom">{c.back}</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    import '../../scripts/madakaripura';
+  </script>
+</BaseLayout>
+
+<style>
+  /* SCN-054: one screen; text on the dark canyon wall, bottom left (large) / bottom (small) */
+  .canyon {
+    position: relative;
+    height: 100vh;
+    height: 100lvh;
+    overflow: hidden;
+  }
+  .canyon-text {
+    position: absolute;
+    z-index: 1;
+    left: var(--margin); /* SCN-044 / FE-012 */
+    bottom: max(10vh, calc(var(--space) * 2));
+    max-width: min(30rem, 30vw); /* stay on the dark canyon wall, off the waterfall (SCN-054) */
+  }
+  @media (orientation: portrait) {
+    .canyon-text {
+      left: var(--margin);
+      right: var(--margin);
+      max-width: none;
+      bottom: max(6vh, calc(var(--space) * 2));
+    }
+  }
+  h1 {
+    margin-bottom: 0.3em;
+  }
+  .back {
+    margin-top: 1em;
+  }
+  .back a {
+    display: inline-block;
+    padding: 10px 0;
+    text-underline-offset: 0.2em;
+  }
+  :global(.js [data-reveal]) {
+    opacity: 0;
+  }
+</style>

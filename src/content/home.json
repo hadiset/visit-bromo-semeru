@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "title": "Every Place Has Its Moment — Visit Bromo Semeru",
+    "description": "Not every place reveals its beauty at the same hour."
+  },
+  "scene1": {
+    "title": "Every Place Has Its Moment.",
+    "subtitle": "Not every place reveals its beauty at the same hour.",
+    "cue": "Scroll to begin",
+    "intro": "From the first light above the clouds to the stillness of alpine lakes, from sunlit hills to the Milky Way above the caldera, every corner of Bromo Tengger Semeru has a moment worth waiting for. Discover when and where to experience it.",
+    "b29": {
+      "label": "B29 · Sunrise",
+      "title": "First Light",
+      "body": "The first golden light above a sea of clouds."
+    },
+    "alt": "A sea of clouds at dawn seen from B29, with Bromo rising like an island and Semeru behind it."
+  },
+  "scene2": {
+    "kumbolo": {
+      "label": "Ranu Kumbolo · Early morning",
+      "title": "Quiet Morning",
+      "body": "Mist rises slowly above the alpine lake."
+    },
+    "pane": {
+      "label": "Ranu Pane · Morning",
+      "title": "A Gentle Beginning",
+      "body": "A peaceful gateway to the mountains."
+    },
+    "glintLabel": "Something glimmers in the mist",
+    "altKumbolo": "Morning mist over Ranu Kumbolo, with a few small tents on the shore.",
+    "altPane": "Ranu Pane lake in thin mist, edged by forest."
+  },
+  "scene3": {
+    "label": "Teletubbies Hills · Seasonal moment",
+    "title": "The Green Season",
+    "body": "Rolling hills dressed in vibrant green.",
+    "alt": "Green rolling hills of the Teletubbies savanna in slanting morning light."
+  },
+  "scene4": {
+    "label": "Whispering Sands · Daytime",
+    "title": "Under the Sun",
+    "body": "An endless sea of volcanic sand.",
+    "caption": "Out on the sand sea stands Pura Luhur Poten, temple of the Tengger people.",
+    "alt": "Wind-carved ripples in the Whispering Sands leading to Mount Batok."
+  },
+  "scene5": {
+    "label": "Bromo caldera · Night sky",
+    "title": "Under a Thousand Stars",
+    "body": "The Milky Way unfolds above the volcanic landscape.",
+    "alt": "The Milky Way over the Bromo caldera, with smoke rising from the crater."
+  },
+  "scene6": {
+    "title": "Which moment will you wait for?",
+    "cta": "Plan your visit",
+    "closing": "Come and see it for yourself.",
+    "alt": "Silhouettes of Bromo and Semeru under a blue pre-dawn sky."
+  }
+}

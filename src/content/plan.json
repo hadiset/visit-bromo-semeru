@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "title": "Plan your visit — Visit Bromo Semeru",
+    "description": "Not every place reveals its beauty at the same hour."
+  },
+  "title": "Plan your visit",
+  "bandAlt": "Green savanna hills.",
+  "sections": [
+    {
+      "id": "SCN-049",
+      "heading": "Getting there",
+      "body": "Most visitors arrive from Malang or Surabaya. From Probolinggo, the road climbs to Cemoro Lawang on the caldera rim; from Malang, it runs through Tumpang to the sand sea and Ranu Pane."
+    },
+    {
+      "id": "SCN-050",
+      "heading": "Best time to visit",
+      "body": "April to October is the dry season, with the clearest dawns. From November to March, the rains turn the savanna green, though mornings are often cloudy. The Milky Way depends on the moon, the weather, cloud cover and light pollution, so no night is guaranteed."
+    },
+    {
+      "id": "SCN-051",
+      "heading": "Park entry permits",
+      "body": "Entry to Bromo Tengger Semeru National Park needs a ticket, best bought through the park's official channels. Climbing Semeru needs advance registration within a daily quota and a health certificate, and the trail closes at times."
+    }
+  ],
+  "back": "Back to the journey"
+}

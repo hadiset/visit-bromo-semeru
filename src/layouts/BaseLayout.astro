@@ -1,0 +1,151 @@
+---
+/**
+ * CMP-001 BaseLayout — frame of every page: lang="en" (FE-026, BRF-009), per-page metadata
+ * (FE-031), LCP preload (FE-014, FE-019), fonts (FE-020), skip link (FE-026), Umami (FE-004),
+ * optional noindex (FE-007); SiteHeader, main slot, SiteFooter, PageTransition.
+ */
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import PageTransition from '../components/PageTransition.astro';
+import shared from '../content/shared.json';
+import { SITE_ORIGIN, UMAMI, url } from '../config';
+
+// FE-020: Geist, one variable WOFF2 (weight axis), Latin subset (OFL, @fontsource-variable/geist)
+import geist from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+// Instrument Serif Italic 400, static WOFF2, Latin subset (OFL): the accent word of SCN-003 and SCN-040, home page only
+import instrumentSerifItalic from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
+
+export interface Preload {
+  href?: string;
+  imagesrcset?: string;
+  imagesizes?: string;
+  media?: string;
+  type?: string;
+}
+
+interface Props {
+  page: 'home' | 'plan' | 'madakaripura';
+  title: string;
+  description: string;
+  headerTone: 'light' | 'dark';
+  /** CMP-018: header scrim state for this page (src/data/legibility.json → header) */
+  headerScrim: 'plan' | 'madakaripura' | 's1';
+  headerFixed?: boolean;
+  footerTone: 'light' | 'dark';
+  footerBackground: string;
+  htmlBackground: string;
+  preload: Preload[];
+  noindex?: boolean;
+}
+
+const {
+  page,
+  title,
+  description,
+  headerTone,
+  headerScrim,
+  headerFixed = false,
+  footerTone,
+  footerBackground,
+  htmlBackground,
+  preload,
+  noindex = false,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, SITE_ORIGIN).href;
+const shareImage = new URL(url('share-1200x630.jpg'), SITE_ORIGIN).href;
+
+// Latin subset range, as shipped by @fontsource (FE-020: Latin subset, one file)
+const LATIN =
+  'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD';
+const accentFace =
+  page === 'home'
+    ? `
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-display:swap;src:url(${instrumentSerifItalic}) format('woff2');unicode-range:${LATIN}}`
+    : '';
+const fontCss = `
+@font-face{font-family:'Geist';font-style:normal;font-weight:100 900;font-display:swap;src:url(${geist}) format('woff2');unicode-range:${LATIN}}${accentFace}
+html{background-color:${htmlBackground}}`;
+
+// Runs before first paint: marks JS, and starts the destination page in the end state of the
+// exit animation (FE-005). If the motion module never starts, fall back to the static view (FE-035).
+const headScript = `(function(){var d=document.documentElement;d.classList.add('js');try{var k=sessionStorage.getItem('vbs-pt');if(k){sessionStorage.removeItem('vbs-pt');var r=matchMedia('(prefers-reduced-motion: reduce)').matches,p=d.getAttribute('data-page');if(k==='plan'&&p==='plan'&&!r)d.setAttribute('data-pt-enter','plan');if(k==='mist'&&p==='madakaripura')d.setAttribute('data-pt-enter',r?'mist-reduced':'mist');}}catch(e){}addEventListener('load',function(){setTimeout(function(){if(!window.__vbsMotion){d.classList.remove('js');d.removeAttribute('data-pt-enter');}},3000);});})();`;
+---
+
+<!doctype html>
+<html lang="en" data-page={page}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+
+    <Fragment set:html={`<script>${headScript}</script>`} />
+
+    {/* FE-014 / FE-019: the LCP image first */}
+    {
+      preload.map((p) => (
+        <link
+          rel="preload"
+          as="image"
+          href={p.href}
+          imagesrcset={p.imagesrcset}
+          imagesizes={p.imagesizes}
+          media={p.media}
+          type={p.type}
+          fetchpriority="high"
+        />
+      ))
+    }
+    {/* FE-020: Geist preloaded on every page, the accent font on the home page only */}
+    <link rel="preload" as="font" type="font/woff2" href={geist} crossorigin />
+    {page === 'home' && <link rel="preload" as="font" type="font/woff2" href={instrumentSerifItalic} crossorigin />}
+    <Fragment set:html={`<style>${fontCss}</style>`} />
+
+    {/* FE-031: share metadata */}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={shared.siteTitle} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A sea of clouds at dawn seen from B29, with Bromo rising like an island and Semeru behind it." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareImage} />
+
+    {
+      /* FE-004 / FE-034: one Umami script, defer, production domain only, no cookies */
+      UMAMI.websiteId && (
+        <script is:inline defer src={UMAMI.src} data-website-id={UMAMI.websiteId} data-domains={UMAMI.domains} />
+      )
+    }
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{shared.skipLink}</a>
+    <SiteHeader
+      tone={headerTone}
+      scrim={headerScrim}
+      fixed={headerFixed}
+      shadow={page !== 'plan'}
+      current={page === 'plan' ? 'plan' : undefined}
+    />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter tone={footerTone} background={footerBackground} />
+    <PageTransition />
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

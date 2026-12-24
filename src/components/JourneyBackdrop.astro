@@ -1,0 +1,119 @@
+---
+/**
+ * CMP-006 JourneyBackdrop — full-screen backdrop of one scene.
+ * position: sticky, 100lvh (FE-010, MAR-008). With JavaScript the track reaches into the
+ * neighbouring scenes by half a transition range, so the next backdrop rides on the transition
+ * range and at most two are visible (MAR-009). Without JavaScript the tracks do not overlap and
+ * scenes change directly at their boundary (MAR-018).
+ * Extra layers: mist white #F4F1EA for ANI-016, dusk gradient for ANI-017.
+ * The scene's CMP-018 tone layers are placed in the slot after its MediaLayer: above the image,
+ * under every text, and they fade with the backdrop in a transition.
+ */
+interface Props {
+  n: 1 | 2 | 3 | 4 | 5 | 6;
+  base: string;
+  extra?: 'fog' | 'dusk';
+}
+const { n, base, extra } = Astro.props;
+---
+
+<div class:list={['backdrop-track', `track-${n}`]} data-track={n}>
+  <div class="backdrop-sticky" data-scrim-frame>
+    <div class="scene-layer" data-scene-layer={n} style={`background-color: ${base}`}>
+      <div class="backdrop-media" data-backdrop-media={n}>
+        <div class="backdrop-drift" data-drift={n}>
+          <slot />
+        </div>
+      </div>
+    </div>
+    {extra === 'fog' && <div class="fog-layer" data-fog aria-hidden="true" />}
+    {
+      extra === 'dusk' && (
+        <>
+          <div class="dusk-glow" data-dusk-glow aria-hidden="true" />
+          <div class="dusk-night" data-dusk-night aria-hidden="true" />
+        </>
+      )
+    }
+  </div>
+</div>
+
+<style>
+  .backdrop-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .backdrop-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh; /* fallback for browsers without lvh */
+    height: 100lvh;
+    overflow: hidden;
+  }
+  .scene-layer,
+  .backdrop-media,
+  .backdrop-drift {
+    position: absolute;
+    inset: 0;
+  }
+  .backdrop-drift {
+    transform-origin: 50% 50%;
+  }
+  .fog-layer,
+  .dusk-glow,
+  .dusk-night {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+  .fog-layer {
+    background: #f4f1ea;
+  }
+  /* ANI-017: from transparent, through #C9704A at 30 % on the horizon (y ≈ 30 %), to full #0E1730 */
+  .dusk-glow {
+    background: linear-gradient(
+      to bottom,
+      rgb(14 23 48 / 0.55) 0%,
+      rgb(201 112 74 / 0.3) 30%,
+      rgb(14 23 48 / 0.45) 70%,
+      rgb(14 23 48 / 0.6) 100%
+    );
+  }
+  .dusk-night {
+    background: #0e1730;
+  }
+
+  /* With JavaScript: overlap the neighbouring scenes by half a transition range. */
+  :global(.js) .track-1 {
+    bottom: calc(-1 * (var(--h-transition) + 100lvh));
+  }
+  :global(.js) .track-2,
+  :global(.js) .track-3 {
+    top: calc(-1 * var(--h-transition));
+    bottom: calc(-1 * (var(--h-transition) + 100lvh));
+  }
+  :global(.js) .track-4 {
+    top: calc(-1 * var(--h-transition));
+    bottom: calc(-1 * (var(--h-dusk) + 100lvh));
+  }
+  :global(.js) .track-5 {
+    top: calc(-1 * var(--h-dusk));
+    bottom: calc(-1 * (var(--h-predawn) + 100lvh));
+  }
+  :global(.js) .track-6 {
+    top: calc(-1 * var(--h-predawn));
+  }
+  /* Initial states before the motion module takes over (no flash of later scenes) */
+  :global(.js) .track-2 .scene-layer,
+  :global(.js) .track-3 .scene-layer,
+  :global(.js) .track-4 .scene-layer,
+  :global(.js) .track-5 .scene-layer,
+  :global(.js) .track-6 .scene-layer {
+    opacity: 0;
+  }
+</style>

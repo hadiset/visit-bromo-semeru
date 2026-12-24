@@ -1,0 +1,133 @@
+---
+/**
+ * CMP-010 Glint — the waterfall glimmer (SCN-018) as a real link to Madakaripura (FE-027),
+ * accessible name SCN-015, SVG written inline (EXP-007, FE-018) from AST-016.
+ * Loop ANI-008 (motion module), response ANI-009 (CSS transitions, MAR-019), transition ANI-010.
+ */
+import { url } from '../config';
+interface Props {
+  label: string;
+  /** CMP-018: the scene tone layer that serves the label */
+  scrim?: string;
+}
+const { label, scrim } = Astro.props;
+// AST-016 (vbs-ast-016.svg), inlined. Gradient ids are unique per copy.
+const svg = (id: string) => `<svg viewBox="0 0 26.458333 26.458333" aria-hidden="true" focusable="false"><defs><linearGradient id="${id}l"><stop offset="0" stop-color="#d9a35a"/><stop offset="0.35" stop-color="#d9a35a" stop-opacity="0.50196081"/><stop offset="1" stop-color="#d9a35a" stop-opacity="0"/></linearGradient><radialGradient href="#${id}l" xlink:href="#${id}l" id="${id}" cx="13.283296" cy="13.189753" fx="13.283296" fy="13.189753" r="13.096208" gradientUnits="userSpaceOnUse"/></defs><circle cx="13.283296" cy="13.189753" r="13.096208" fill="url(#${id})"/></svg>`;
+---
+
+<!-- OPT-001 / FE-012: the link itself carries the Ajakan role (16 px, 500, 0, line height 1) -->
+<a class="glint t-action" href={url('madakaripura/')} data-glint data-transition="mist">
+  <span class="glint-scale" aria-hidden="true">
+    <span class="glint-pulse" data-glint-pulse set:html={svg('vbs-glint-a')} />
+    <span class="glint-hover" set:html={svg('vbs-glint-b')} />
+  </span>
+  <span class="glint-label t-action" data-scrim-text={scrim}>{label}</span>
+</a>
+
+<style>
+  /* SCN-009 (78 %, 38 %), SCN-010 (70 %, 35 %); about 2 % of the frame width */
+  .glint {
+    position: absolute;
+    left: 78%;
+    top: 38%;
+    width: max(44px, 2vw); /* SCN-010: touch target at least 44 × 44 px */
+    height: max(44px, 2vw);
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    pointer-events: auto;
+    text-decoration: none;
+    /* MAR-015 / ART-007: label and ring in the scene 2 text tone (dark), served by the scene's
+       tone layer and text shadow (SCN-060), as the other scene 2 text */
+    color: var(--c-ink);
+    --ring: var(--c-ink);
+    border-radius: 50%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (orientation: portrait) {
+    .glint {
+      left: 70%;
+      top: 35%;
+    }
+  }
+  .glint-scale {
+    position: relative;
+    width: 2vw;
+    height: 2vw;
+    transition: transform var(--duration-response) var(--ease-drift);
+  }
+  .glint-pulse,
+  .glint-hover {
+    position: absolute;
+    inset: 0;
+  }
+  .glint-pulse :global(svg),
+  .glint-hover :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+  /* MAR-018: without motion the glint rests, visible, as a link (0.35 as in MAR-014) */
+  .glint-pulse {
+    opacity: 0.35;
+  }
+  .glint-hover {
+    opacity: 0;
+    transition: opacity var(--duration-response) var(--ease-drift);
+  }
+  /* ANI-009: hover or keyboard focus → opacity 0.9, scale 1.3 (TOK-015) */
+  .glint:hover .glint-hover,
+  .glint:focus-visible .glint-hover {
+    opacity: 0.9;
+  }
+  .glint:hover .glint-pulse,
+  .glint:focus-visible .glint-pulse {
+    visibility: hidden;
+    transition: visibility 0s linear var(--duration-response);
+  }
+  .glint:hover .glint-scale,
+  .glint:focus-visible .glint-scale {
+    transform: scale(1.3);
+  }
+  /* SCN-015: no visible label until the glint is focused or touched */
+  .glint-label {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 6px);
+    transform: translateX(-50%);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity var(--duration-response) var(--ease-drift);
+  }
+  /* Small frame: the glint sits at x 70 %, so a centred label would run past the right edge
+     (FE-012: no clipped text). It ends at the glint's right edge instead. */
+  @media (orientation: portrait) {
+    .glint-label {
+      left: auto;
+      right: 0;
+      transform: none;
+    }
+  }
+  .glint:focus-visible .glint-label,
+  .glint:active .glint-label {
+    opacity: 1;
+  }
+  /* MAR-014: interaction response is opacity only */
+  @media (prefers-reduced-motion: reduce) {
+    .glint:hover .glint-scale,
+    .glint:focus-visible .glint-scale {
+      transform: none;
+    }
+  }
+  /* Touch screens: no hover stage, a tap runs ANI-010 straight away (MAR-015) */
+  @media (hover: none) {
+    .glint:hover .glint-hover {
+      opacity: 0;
+    }
+    .glint:hover .glint-pulse {
+      visibility: visible;
+    }
+    .glint:hover .glint-scale {
+      transform: none;
+    }
+  }
+</style>

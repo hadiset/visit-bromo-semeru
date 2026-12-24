@@ -1,0 +1,79 @@
+---
+/**
+ * CMP-011 CtaButton — "Plan your visit" link in two variants:
+ * end (SCN-041, gold fill, appears via ANI-011) and header (SCN-046, gold outline).
+ * Response ANI-012 (CSS transitions), transition ANI-013 via PageTransition,
+ * plan_click with location before the transition (FE-033).
+ */
+import { url } from '../config';
+interface Props {
+  variant: 'end' | 'header';
+  text: string;
+  current?: boolean;
+}
+const { variant, text, current = false } = Astro.props;
+---
+
+<a
+  class:list={['cta', `cta-${variant}`, variant === 'end' ? 't-action' : 't-small is-button']}
+  href={url('plan-your-visit/')}
+  data-transition="plan"
+  data-plan-location={variant}
+  data-cta={variant === 'end' ? '' : undefined}
+  aria-current={current ? 'page' : undefined}>{text}</a
+>
+
+<style>
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    border-radius: 999px;
+    white-space: nowrap;
+    transition:
+      background-color var(--duration-response) var(--ease-drift),
+      color var(--duration-response) var(--ease-drift);
+  }
+  /* SCN-041: gold #D9A35A with #1E1C1A text (ART-007) */
+  .cta-end {
+    min-height: 52px;
+    padding: 0 2em;
+    background-color: var(--c-gold);
+    color: var(--c-ink);
+    text-shadow: none; /* on gold, not over imagery */
+  }
+  .cta-end:hover,
+  .cta-end:focus-visible {
+    background-color: var(--c-gold-hover);
+  }
+  /* SCN-039: at least 60 % of the frame wide on the small frame */
+  @media (orientation: portrait) {
+    .cta-end {
+      min-width: 60vw;
+    }
+  }
+  /* SCN-046: small, gold outline, text in the header colour */
+  .cta-header {
+    min-height: 36px;
+    padding: 0 1.15em;
+    border: 1.5px solid var(--c-gold);
+    color: inherit;
+    background-color: transparent;
+  }
+  .cta-header:hover,
+  .cta-header:focus-visible {
+    background-color: var(--c-gold);
+    color: var(--c-ink);
+    text-shadow: none;
+  }
+  @media (hover: none) {
+    .cta-end:hover {
+      background-color: var(--c-gold);
+    }
+    .cta-header:hover {
+      background-color: transparent;
+      color: inherit;
+    }
+  }
+</style>

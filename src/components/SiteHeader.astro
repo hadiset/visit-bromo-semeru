@@ -1,0 +1,123 @@
+---
+/**
+ * CMP-012 SiteHeader (SCN-044): wordmark SCN-045 linking to the start of Home and the
+ * header CtaButton. Transparent over the image. Colour via ANI-014 on Home, fixed per page elsewhere.
+ */
+import CtaButton from './CtaButton.astro';
+import shared from '../content/shared.json';
+import { url } from '../config';
+import legibility from '../data/legibility.json';
+interface Props {
+  tone: 'light' | 'dark';
+  fixed?: boolean;
+  current?: 'plan';
+  /** CMP-018: the header scrim state shown before (or without) the motion module */
+  scrim: keyof typeof legibility.header;
+  /** SCN-060: text shadow, for a header over imagery */
+  shadow?: boolean;
+}
+const { tone, fixed = false, current, scrim, shadow = false } = Astro.props;
+const a = legibility.header[scrim];
+// SCN-060: two tone layers; only the one matching the text tone is visible (ANI-014 switches them)
+const night = tone === 'light' ? a : { large: 0, small: 0 };
+const mist = tone === 'dark' ? a : { large: 0, small: 0 };
+---
+
+<!-- The band is a sibling of the header, under the scene text (z-index 1, earlier in the DOM):
+     it lies behind every text it reaches, never over it (SCN-060). -->
+<span class:list={['header-scrim', { 'is-fixed': fixed }]} aria-hidden="true">
+    <span
+      class="header-scrim-layer scrim-night"
+      data-header-scrim="light"
+      style={`--scrim-large:${night.large};--scrim-small:${night.small}`}></span>
+    <span
+      class="header-scrim-layer scrim-mist"
+      data-header-scrim="dark"
+      style={`--scrim-large:${mist.large};--scrim-small:${mist.small}`}></span>
+</span>
+<header
+  class:list={['site-header', `tone-${tone}`, { 'is-fixed': fixed, [`shadow-${tone}`]: shadow }]}
+  data-site-header
+  data-shadow={shadow ? '' : undefined}>
+  <a class="wordmark t-wordmark" href={url('#top')}>{shared.wordmark}</a>
+  <CtaButton variant="header" text={shared.headerCta} current={current === 'plan'} />
+</header>
+
+<style>
+  .site-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    /* SCN-044: top margin 24 / 16 px, side margin 5.5 % of the viewport width (16–88 px) */
+    padding: var(--header-top) var(--margin);
+    pointer-events: none;
+  }
+  /* STB-001: fixed element on Home, once JavaScript can keep its colour in step (ANI-014) */
+  :global(.js) .site-header.is-fixed {
+    position: fixed;
+  }
+  .site-header > :global(*) {
+    pointer-events: auto;
+  }
+  .wordmark {
+    text-decoration: none;
+    padding: 8px 0;
+  }
+  /* CMP-018 / SCN-060: where the scene has no top tone layer, a band from the top edge, 160 px
+     (large frame) / 120 px (small frame), at core opacity over the header text, fading downwards
+     to 0 with eased stops; no solid field, no blur, no side edge. Its tone follows the header
+     text (ANI-014). */
+  .header-scrim {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 160px;
+    z-index: 1;
+    pointer-events: none;
+    --core: calc(var(--header-top) * 2 + 40px);
+  }
+  .header-scrim-layer {
+    position: absolute;
+    inset: 0;
+    opacity: var(--scrim-large);
+    --fade-to: transparent;
+    background-image: linear-gradient(
+      to bottom,
+      var(--c) 0,
+      var(--c) var(--core),
+      color-mix(in srgb, var(--c) 84%, transparent) calc(var(--core) + (100% - var(--core)) * 0.25),
+      color-mix(in srgb, var(--c) 50%, transparent) calc(var(--core) + (100% - var(--core)) * 0.5),
+      color-mix(in srgb, var(--c) 16%, transparent) calc(var(--core) + (100% - var(--core)) * 0.75),
+      color-mix(in srgb, var(--c) 3%, transparent) calc(var(--core) + (100% - var(--core)) * 0.9),
+      transparent 100%
+    );
+  }
+  .scrim-night {
+    --c: #0e1730;
+  }
+  .scrim-mist {
+    --c: #f2efe9;
+  }
+  @media (orientation: portrait) {
+    .header-scrim {
+      height: 120px;
+    }
+    .header-scrim-layer {
+      opacity: var(--scrim-small);
+    }
+  }
+  :global(.js) .header-scrim.is-fixed {
+    position: fixed;
+  }
+  /* MAR-015: focus ring follows the header colour */
+  .site-header {
+    --ring: currentColor;
+  }
+</style>

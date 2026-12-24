@@ -1,0 +1,17 @@
+---
+/**
+ * FE-012 Aksen (ART-008): title text with its one accent word set in Instrument Serif Italic, as
+ * <em class="accent">. The copy in src/content stays plain text (FE-036, FE-031).
+ */
+interface Props {
+  text: string;
+  /** exact part of `text` to accent, punctuation included (SCN-003 "Moment.", SCN-040 "moment") */
+  accent: string;
+}
+const { text, accent } = Astro.props;
+const at = text.indexOf(accent);
+if (at < 0) throw new Error(`AccentTitle: "${accent}" is not in "${text}"`);
+const before = text.slice(0, at);
+const after = text.slice(at + accent.length);
+---
+{before}<em class="accent">{accent}</em>{after}

@@ -1,0 +1,155 @@
+---
+/**
+ * CMP-007 MediaLayer — one still image, with a video above it when there is one.
+ * FE-013 variants · FE-014/015/019 loading priority · FE-016/017 video · FE-030 alt text
+ * File names follow EXP-001 and are used exactly as delivered (no re-encoding).
+ */
+import { media } from '../config';
+
+interface Props {
+  /** asset id, e.g. "ast-012" */
+  ast: string;
+  /** still: large/medium/small (EXP-004) · poster: poster-large/poster-small (EXP-006) · band: band-large/band-small (EXP-008) */
+  kind?: 'still' | 'poster' | 'band';
+  /** empty string = decorative duplicate (FE-030: one alt text per scene) */
+  alt: string;
+  /** high: LCP, preloaded · eager: right after LCP · scene: requested by the motion module near the viewport (FE-015) · after-load */
+  priority?: 'high' | 'eager' | 'scene' | 'after-load';
+  /** video asset id, e.g. "ast-013" (EXP-005) */
+  video?: string;
+  /** when the video may start: 'visible' (TOK-024/025, ANI-003), 'first-scroll' (scene 1, ANI-003) or 'after-load' (FE-019) */
+  videoMode?: 'visible' | 'first-scroll' | 'after-load';
+  class?: string;
+  layer?: string;
+}
+
+const { ast, kind = 'still', alt, priority = 'scene', video, videoMode = 'visible', class: cls = '', layer } = Astro.props;
+
+const f = (variant: string, ext: string) => media(`vbs-${ast}-${variant}.${ext}`);
+
+let portrait: { avif: string; webp: string };
+let landscape: { avif: string; webp: string };
+let fallback: string;
+let dims: { w: number; h: number };
+
+if (kind === 'still') {
+  portrait = { avif: f('small', 'avif'), webp: f('small', 'webp') };
+  landscape = {
+    avif: `${f('medium', 'avif')} 1600w, ${f('large', 'avif')} 2560w`,
+    webp: `${f('medium', 'webp')} 1600w, ${f('large', 'webp')} 2560w`,
+  };
+  fallback = f('medium', 'webp');
+  dims = { w: 1600, h: 900 };
+} else if (kind === 'poster') {
+  // EXP-006 delivers only poster-large and poster-small (no medium)
+  portrait = { avif: f('poster-small', 'avif'), webp: f('poster-small', 'webp') };
+  landscape = { avif: `${f('poster-large', 'avif')} 2560w`, webp: `${f('poster-large', 'webp')} 2560w` };
+  fallback = f('poster-large', 'webp');
+  dims = { w: 2560, h: 1440 };
+} else {
+  portrait = { avif: f('band-small', 'avif'), webp: f('band-small', 'webp') };
+  landscape = { avif: `${f('band-large', 'avif')} 2560w`, webp: `${f('band-large', 'webp')} 2560w` };
+  fallback = f('band-large', 'webp');
+  dims = { w: 2560, h: 1097 };
+}
+
+const lazy = priority === 'scene' || priority === 'after-load';
+const P = 'screen and (orientation: portrait)';
+const videoSources = video
+  ? JSON.stringify({
+      large: { webm: media(`vbs-${video}-large.webm`), mp4: media(`vbs-${video}-large.mp4`) },
+      small: { webm: media(`vbs-${video}-small.webm`), mp4: media(`vbs-${video}-small.mp4`) },
+    })
+  : undefined;
+---
+
+<div class:list={['media-layer', cls]} data-layer={layer}>
+  {
+    lazy ? (
+      <>
+        {/* FE-015: sources are attached by the motion module when the scene is near (data-*). */}
+        <picture class="media-picture" data-lazy>
+          <source media={P} type="image/avif" data-srcset={portrait.avif} />
+          <source media={P} type="image/webp" data-srcset={portrait.webp} />
+          <source type="image/avif" data-srcset={landscape.avif} sizes="100vw" />
+          <source type="image/webp" data-srcset={landscape.webp} sizes="100vw" />
+          <img data-src={fallback} alt={alt} width={dims.w} height={dims.h} decoding="async" />
+        </picture>
+        {/* MAR-018 / FE-009: without JavaScript every still still shows */}
+        <noscript>
+          <picture class="media-picture">
+            <source media={P} type="image/avif" srcset={portrait.avif} />
+            <source media={P} type="image/webp" srcset={portrait.webp} />
+            <source type="image/avif" srcset={landscape.avif} sizes="100vw" />
+            <source type="image/webp" srcset={landscape.webp} sizes="100vw" />
+            <img src={fallback} alt={alt} width={dims.w} height={dims.h} loading="lazy" decoding="async" />
+          </picture>
+        </noscript>
+      </>
+    ) : (
+      <picture class="media-picture">
+        <source media={P} type="image/avif" srcset={portrait.avif} />
+        <source media={P} type="image/webp" srcset={portrait.webp} />
+        <source type="image/avif" srcset={landscape.avif} sizes="100vw" />
+        <source type="image/webp" srcset={landscape.webp} sizes="100vw" />
+        <img
+          src={fallback}
+          alt={alt}
+          width={dims.w}
+          height={dims.h}
+          decoding={priority === 'high' ? 'sync' : 'async'}
+          fetchpriority={priority === 'high' ? 'high' : undefined}
+        />
+      </picture>
+    )
+  }
+  {
+    video && (
+      <video
+        class="media-video"
+        muted
+        playsinline
+        loop
+        preload="none"
+        aria-hidden="true"
+        tabindex="-1"
+        disablepictureinpicture
+        data-video={videoSources}
+        data-video-mode={videoMode}
+      />
+    )
+  }
+</div>
+
+<style>
+  .media-layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .media-picture,
+  .media-picture img,
+  .media-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .media-picture img,
+  .media-video {
+    object-fit: cover;
+  }
+  /* ANI-003: video starts invisible above its still (FE-016, CMP-007) */
+  .media-video {
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* Lazy still not yet requested: keep it (and its alt text) in the tree, but invisible */
+  .media-picture img:not([src]) {
+    opacity: 0;
+  }
+  /* Without JS the lazy copy has no source: hide it, the <noscript> copy shows instead */
+  :global(html:not(.js)) .media-picture[data-lazy] {
+    display: none;
+  }
+</style>

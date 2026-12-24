@@ -1,0 +1,44 @@
+---
+/**
+ * CMP-005 SceneSection — one Home scene (MAR-008): a section as tall as the scene,
+ * a sticky JourneyBackdrop and the scene text scrolling over it, in reading order.
+ * Text colour and the SCN-060 text shadow follow the scene's text tone (ART-007).
+ * Lengths from STORYBOARD (CMP-005): 300, 250, 250, 250, 300, 150 vh in landscape;
+ * 250, 250, 215, 240, 215, 150 vh in portrait (STB-015).
+ */
+interface Props {
+  n: 1 | 2 | 3 | 4 | 5 | 6;
+  tone: 'light' | 'dark';
+  labelledby?: string;
+  id?: string;
+}
+const { n, tone, labelledby, id } = Astro.props;
+const LENGTH = { 1: 300, 2: 250, 3: 250, 4: 250, 5: 300, 6: 150 } as const;
+const LENGTH_PORTRAIT = { 1: 250, 2: 250, 3: 215, 4: 240, 5: 215, 6: 150 } as const;
+---
+
+<section
+  class:list={['scene', `scene-${n}`, `tone-${tone}`, `shadow-${tone}`]}
+  data-scene={n}
+  data-tone={tone}
+  aria-labelledby={labelledby}
+  id={id}
+  style={`--len-large:${LENGTH[n]}vh;--len-small:${LENGTH_PORTRAIT[n]}vh`}
+>
+  <slot />
+</section>
+
+<style>
+  .scene {
+    position: relative;
+    height: var(--len-large);
+    /* CMP-018 scrims fade up to 64 px past the text, beyond the screen edge on narrow frames:
+       clip sideways only (clip, unlike hidden, makes no scroll container, so sticky still works) */
+    overflow-x: clip;
+  }
+  @media (orientation: portrait) {
+    .scene {
+      height: var(--len-small);
+    }
+  }
+</style>

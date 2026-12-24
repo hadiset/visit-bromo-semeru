@@ -1,0 +1,319 @@
+---
+/**
+ * CMP-002 HomePage (/) — STB-001: six SceneSections in order STB-004 … STB-009,
+ * transitions STB-010 … STB-013 through JourneyBackdrop; loads the motion and analytics modules.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SceneSection from '../components/SceneSection.astro';
+import JourneyBackdrop from '../components/JourneyBackdrop.astro';
+import MediaLayer from '../components/MediaLayer.astro';
+import ScrollCue from '../components/ScrollCue.astro';
+import Glint from '../components/Glint.astro';
+import CtaButton from '../components/CtaButton.astro';
+import AccentTitle from '../components/AccentTitle.astro';
+import LegibilityScrim from '../components/LegibilityScrim.astro';
+import c from '../content/home.json';
+import { BASE_COLOR, media } from '../config';
+
+// FE-014: the dawn still of scene 1 (SCN-007, AST-012) is preloaded with fetchpriority high and is
+// the first media request; the site title (SCN-003) is the LCP element
+const preload = [
+  {
+    media: '(orientation: portrait)',
+    type: 'image/avif',
+    href: media('vbs-ast-012-small.avif'),
+  },
+  {
+    media: '(orientation: landscape)',
+    type: 'image/avif',
+    imagesrcset: `${media('vbs-ast-012-medium.avif')} 1600w, ${media('vbs-ast-012-large.avif')} 2560w`,
+    imagesizes: '100vw',
+  },
+];
+---
+
+<BaseLayout
+  page="home"
+  title={c.meta.title}
+  description={c.meta.description}
+  headerTone="dark"
+  headerScrim="s1"
+  headerFixed
+  footerTone="light"
+  footerBackground={BASE_COLOR.scene6}
+  htmlBackground={BASE_COLOR.scene1}
+  preload={preload}
+>
+  <!-- Scene 1 — Opening and B29 (STB-004, SCN-001 … SCN-008, SCN-063 … SCN-065): opens on the dawn
+       still, all text dark #1E1C1A (SCN-007). Three text blocks in turn: tagline, introduction, B29 -->
+  <SceneSection n={1} tone="dark" labelledby="site-title">
+    <div class="scene-text text-1" data-reveal-block="intro" data-settle>
+      <h1 id="site-title" class="site-title t-display" data-rise data-scrim-text="s1-top"><AccentTitle text={c.scene1.title} accent="Moment." /></h1>
+      <p class="lead t-sub" data-reveal="body" data-scrim-text="s1-top">{c.scene1.subtitle}</p>
+    </div>
+    <div class="scene-text text-1b" data-reveal-block data-settle>
+      <p class="t-body in-scene" data-reveal="title" data-scrim-text="s1-top">{c.scene1.intro}</p>
+    </div>
+    <div class="scene-text text-1c" data-reveal-block data-settle>
+      <p class="t-label" data-reveal="label" data-scrim-text="s1-top">{c.scene1.b29.label}</p>
+      <h2 class="t-title" data-reveal="title" data-scrim-text="s1-top">{c.scene1.b29.title}</h2>
+      <p class="t-body in-scene" data-reveal="body" data-scrim-text="s1-top">{c.scene1.b29.body}</p>
+    </div>
+    <ScrollCue text={c.scene1.cue} scrim="s1-bottom" />
+    <JourneyBackdrop n={1} base={BASE_COLOR.scene1}>
+      <MediaLayer ast="ast-012" alt={c.scene1.alt} priority="high" video="ast-013" videoMode="first-scroll" />
+      <LegibilityScrim id="s1-top" />
+      <LegibilityScrim id="s1-bottom" />
+    </JourneyBackdrop>
+  </SceneSection>
+
+  <!-- Scene 2 — Ranu Kumbolo and Ranu Pane (STB-005, SCN-009 … SCN-018, SCN-066) -->
+  <SceneSection n={2} tone="dark" labelledby="s2-title">
+    <span id="mist" class="mist-anchor" aria-hidden="true"></span>
+    <div class="scene-text text-2" data-reveal-block data-settle>
+      <p class="t-label" data-reveal="label" data-scrim-text="s2-top">{c.scene2.kumbolo.label}</p>
+      <h2 id="s2-title" class="t-title" data-reveal="title" data-scrim-text="s2-top">{c.scene2.kumbolo.title}</h2>
+      <p class="t-body in-scene" data-reveal="body" data-scrim-text="s2-top">{c.scene2.kumbolo.body}</p>
+    </div>
+    <JourneyBackdrop n={2} base={BASE_COLOR.scene2} extra="fog">
+      <MediaLayer ast="ast-014" kind="poster" alt={c.scene2.altKumbolo} video="ast-014" layer="kumbolo" />
+      <LegibilityScrim id="s2-top" />
+      <Glint label={c.scene2.glintLabel} scrim="s2-top" />
+      <div class="pane" data-layer="pane">
+        <MediaLayer ast="ast-015" alt={c.scene2.altPane} />
+        <LegibilityScrim id="s2-pane-top" />
+      </div>
+    </JourneyBackdrop>
+    <div class="scene-text text-2b" data-reveal-block data-settle>
+      <p class="t-label" data-reveal="label" data-scrim-text="s2-pane-top">{c.scene2.pane.label}</p>
+      <h2 class="t-title" data-reveal="title" data-scrim-text="s2-pane-top">{c.scene2.pane.title}</h2>
+      <p class="t-body in-scene" data-reveal="body" data-scrim-text="s2-pane-top">{c.scene2.pane.body}</p>
+    </div>
+  </SceneSection>
+
+  <!-- Scene 3 — Savanna in the rainy season (STB-006, SCN-019 … SCN-024) -->
+  <SceneSection n={3} tone="dark" labelledby="s3-title">
+    <div class="scene-text text-3" data-reveal-block data-settle>
+      <p class="t-label" data-reveal="label" data-scrim-text="s3-top">{c.scene3.label}</p>
+      <h2 id="s3-title" class="t-title" data-reveal="title" data-scrim-text="s3-top">{c.scene3.title}</h2>
+      <p class="t-body in-scene" data-reveal="body" data-scrim-text="s3-top">{c.scene3.body}</p>
+    </div>
+    <JourneyBackdrop n={3} base={BASE_COLOR.scene3}>
+      <MediaLayer ast="ast-017" alt={c.scene3.alt} video="ast-018" />
+      <LegibilityScrim id="s3-top" />
+    </JourneyBackdrop>
+  </SceneSection>
+
+  <!-- Scene 4 — Noon on the sand sea (STB-007, SCN-025 … SCN-031) -->
+  <SceneSection n={4} tone="light" labelledby="s4-title">
+    <div class="scene-text text-4" data-reveal-block data-settle>
+      <p class="t-label" data-reveal="label" data-scrim-text="s4-top">{c.scene4.label}</p>
+      <h2 id="s4-title" class="t-title" data-reveal="title" data-scrim-text="s4-top">{c.scene4.title}</h2>
+      <p class="t-body in-scene" data-reveal="body" data-scrim-text="s4-top">{c.scene4.body}</p>
+    </div>
+    <JourneyBackdrop n={4} base={BASE_COLOR.scene4} extra="dusk">
+      <MediaLayer ast="ast-019" alt={c.scene4.alt} video="ast-020" />
+      <LegibilityScrim id="s4-top" />
+      <LegibilityScrim id="s4-bottom" />
+    </JourneyBackdrop>
+    <div class="scene-text text-4b" data-reveal-block data-settle>
+      <p class="caption t-small" data-reveal="title" data-scrim-text="s4-bottom">{c.scene4.caption}</p>
+    </div>
+  </SceneSection>
+
+  <!-- Scene 5 — Starry night (STB-008, SCN-032 … SCN-037) -->
+  <SceneSection n={5} tone="light" labelledby="s5-title">
+    <div class="scene-text text-5" data-reveal-block data-settle>
+      <p class="t-label" data-reveal="label" data-scrim-text="s5-top">{c.scene5.label}</p>
+      <h2 id="s5-title" class="t-title" data-reveal="title" data-scrim-text="s5-top">{c.scene5.title}</h2>
+      <p class="t-body in-scene" data-reveal="body" data-scrim-text="s5-top">{c.scene5.body}</p>
+    </div>
+    <JourneyBackdrop n={5} base={BASE_COLOR.scene5}>
+      <MediaLayer ast="ast-021" alt={c.scene5.alt} video="ast-022" />
+      <LegibilityScrim id="s5-top" />
+    </JourneyBackdrop>
+  </SceneSection>
+
+  <!-- Scene 6 — Closing (STB-009, SCN-038 … SCN-043) -->
+  <SceneSection n={6} tone="light" labelledby="s6-title">
+    <div class="scene-text text-6" data-reveal-block data-settle>
+      <h2 id="s6-title" class="t-title" data-reveal="title" data-scrim-text="s6-band"><AccentTitle text={c.scene6.title} accent="moment" /></h2>
+      <div class="cta-wrap" data-cta-reveal>
+        <CtaButton variant="end" text={c.scene6.cta} />
+      </div>
+      <p class="t-body in-scene" data-reveal="body" data-scrim-text="s6-band">{c.scene6.closing}</p>
+    </div>
+    <JourneyBackdrop n={6} base={BASE_COLOR.scene6}>
+      <MediaLayer ast="ast-023" alt={c.scene6.alt} />
+      <LegibilityScrim id="s6-band" />
+    </JourneyBackdrop>
+  </SceneSection>
+
+  <script>
+    import '../scripts/home';
+  </script>
+</BaseLayout>
+
+<style>
+  .scene-text {
+    position: absolute;
+    z-index: 1;
+    left: var(--margin); /* SCN-044 / FE-012 / SCN-061: side margin of every text */
+    right: var(--margin);
+    pointer-events: none;
+    /* SCN-061: --settle is the scroll offset into the scene at which the block stands at its SCN
+       y (the scene has settled after its transition range); the block's top is --settle + y.
+       src/scripts/scrim.ts reads it to place the CMP-018 layers. */
+    --settle: 0px;
+    top: calc(var(--settle) + var(--y));
+  }
+  .scene-text :global(a) {
+    pointer-events: auto;
+  }
+  /* Title → text: the gap scales with the title, so the pair reads as one block */
+  .scene-text h2 {
+    margin-bottom: 0.3em;
+  }
+  .site-title {
+    margin-bottom: 0.32em;
+  }
+
+  /* SCN-061 y start points (large frame), never above the header row + 24 px (--header-clear) */
+  .text-1 {
+    --y: max(12vh, var(--header-clear)); /* SCN-001 */
+  }
+  /* SCN-061: the introduction and the B29 block stand at the tagline's y after 100 / 200 vh */
+  .text-1b {
+    --settle: 100vh;
+    --y: max(12vh, var(--header-clear));
+  }
+  .text-1c {
+    --settle: 200vh;
+    --y: max(12vh, var(--header-clear));
+  }
+  .text-2 {
+    --settle: var(--h-transition);
+    --y: max(15vh, var(--header-clear)); /* SCN-009 */
+  }
+  .text-2b {
+    /* SCN-011: Ranu Pane label, title and description, top right, once range-lake has ended (145 vh into scene 2) */
+    --settle: 145vh;
+    --y: max(15vh, var(--header-clear));
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .text-3 {
+    --settle: var(--h-transition);
+    --y: max(8vh, var(--header-clear)); /* SCN-019 */
+  }
+  .text-4 {
+    --settle: var(--h-transition);
+    --y: max(6vh, var(--header-clear)); /* SCN-025 */
+  }
+  .text-4b {
+    --settle: var(--h-transition);
+    --y: 80vh; /* SCN-025: bottom right, over empty sand */
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .text-5 {
+    --settle: var(--h-dusk);
+    --y: max(12vh, var(--header-clear)); /* SCN-032 */
+  }
+  .text-6 {
+    --settle: var(--h-predawn);
+    --y: 38vh; /* SCN-038: centre, x 50 % */
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .text-6 h2 {
+    margin-bottom: 0.5em;
+  }
+  .cta-wrap {
+    margin-bottom: 1em;
+    pointer-events: auto;
+  }
+  /* ANI-007: Ranu Pane still and its tone layer, above Ranu Kumbolo and the glint */
+  .pane {
+    position: absolute;
+    inset: 0;
+  }
+  /* FE-006: the scroll position in scene 2 where the glint is fully visible: just after the 1–2
+     transition range ends (scene 2 settled, SCN-009 composition), before ANI-007 starts */
+  .mist-anchor {
+    position: absolute;
+    top: calc(var(--h-transition) + 2vh);
+    left: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  @media (orientation: portrait) {
+    .text-1 {
+      --y: max(12vh, var(--header-clear)); /* SCN-002 */
+    }
+    .text-1b {
+      --settle: 90vh; /* SCN-061, small frame */
+    }
+    .text-1c {
+      --settle: 170vh;
+    }
+    .text-2 {
+      --y: max(10vh, var(--header-clear)); /* SCN-010 */
+    }
+    .text-2b {
+      --y: max(10vh, var(--header-clear)); /* SCN-011: top on the small frame */
+      text-align: left;
+      align-items: flex-start;
+    }
+    .text-3 {
+      --y: max(6vh, var(--header-clear)); /* SCN-020 */
+    }
+    .text-4 {
+      --y: max(5vh, var(--header-clear)); /* SCN-026 */
+    }
+    .text-4b {
+      --y: 82vh; /* SCN-026: below, over empty sand */
+      text-align: left;
+      align-items: flex-start;
+    }
+    .text-5 {
+      --y: max(8vh, var(--header-clear)); /* SCN-033 */
+    }
+    .text-6 {
+      --y: 35vh; /* SCN-039: centre */
+    }
+  }
+
+  /* ANI-005: the site title is fully visible from the first paint
+     (opacity stays 1) and only rises; its start position (distance-rise, TOK-011) is applied
+     before the first paint, so there is no jump. Reduced motion: it rests at its end position. */
+  :global(.js [data-rise]) {
+    transform: translateY(24px);
+  }
+  @media (orientation: portrait) {
+    :global(.js [data-rise]) {
+      transform: translateY(16px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js [data-rise]) {
+      transform: none;
+    }
+  }
+  /* Initial states for "appear once" text before the motion module runs (CMP-008) */
+  :global(.js [data-reveal]),
+  :global(.js [data-cta-reveal]) {
+    opacity: 0;
+  }
+  /* ANI-007: Ranu Pane starts at opacity 0 above Ranu Kumbolo */
+  :global(.js [data-layer='pane']) {
+    opacity: 0;
+  }
+</style>

@@ -1,0 +1,111 @@
+---
+/**
+ * CMP-018 LegibilityScrim — the SCN-060 tone layer of one scene (or of Madakaripura).
+ * One full-width layer of the frame, above the imagery and under every text, inside the scene's
+ * JourneyBackdrop, so it fades with that backdrop in a transition. No left or right edge, no solid
+ * colour field, no blur. Decorative: aria-hidden.
+ *
+ * Variants (SCN-060):
+ * - top:    from the top edge, core opacity there, 70 % of it halfway, 0 at least 10 % of the frame
+ *           height below the last text it serves
+ * - bottom: the same from the bottom edge, up to 10 % of the frame above the first text it serves
+ * - band:   full along the text block, fading to 0 within 25 % of the frame height above and below
+ *
+ * Tone follows the text tone: #0E1730 behind light text, #F2EFE9 behind dark text.
+ * Core opacity: one value per scene per composition, from the FE-028 measurement
+ * (src/data/legibility.json), a multiple of 0.05, max 0.8. 0 in both compositions → not rendered.
+ *
+ * The extent comes from the texts it serves (data-scrim-text="<id>"), measured at their SCN
+ * composition position by src/scripts/scrim.ts; the CSS values here are the no-JS fallback.
+ */
+import legibility from '../data/legibility.json';
+
+type Layers = typeof legibility.layers;
+interface Props {
+  /** key in src/data/legibility.json → layers, e.g. "s2-top" */
+  id: keyof Layers;
+}
+const { id } = Astro.props;
+const l = legibility.layers[id] as { variant: 'top' | 'bottom' | 'band'; tone: 'light' | 'dark'; large: number; small: number };
+const show = l.large > 0 || l.small > 0;
+---
+
+{
+  show && (
+    <span
+      class:list={['scrim', `scrim-${l.variant}`, `scrim-${l.tone}`]}
+      aria-hidden="true"
+      data-scrim={id}
+      data-scrim-variant={l.variant}
+      style={`--scrim-large:${l.large};--scrim-small:${l.small}`}
+    />
+  )
+}
+
+<style>
+  .scrim {
+    position: absolute;
+    left: 0;
+    right: 0;
+    pointer-events: none;
+    opacity: var(--scrim-large);
+  }
+  @media (orientation: portrait) {
+    .scrim {
+      opacity: var(--scrim-small);
+    }
+  }
+  .scrim-light {
+    --c: 14 23 48; /* #0E1730 */
+  }
+  .scrim-dark {
+    --c: 242 239 233; /* #F2EFE9 */
+  }
+  /* The layer always covers the whole frame; its reach only moves the gradient stops, so setting
+     it from JavaScript repaints without a layout shift (FE-020 / FE-024 CLS).
+     Eased ramp: 1 at the start edge, 0.7 halfway, 0 at the end (L), without a visible edge. */
+  .scrim-top,
+  .scrim-bottom {
+    top: 0;
+    bottom: 0;
+    --L: var(--scrim-end, 55%);
+    --ramp: rgb(var(--c) / 1) 0, rgb(var(--c) / 0.86) calc(var(--L) * 0.25), rgb(var(--c) / 0.7) calc(var(--L) * 0.5),
+      rgb(var(--c) / 0.55) calc(var(--L) * 0.6), rgb(var(--c) / 0.39) calc(var(--L) * 0.7),
+      rgb(var(--c) / 0.23) calc(var(--L) * 0.8), rgb(var(--c) / 0.09) calc(var(--L) * 0.9),
+      rgb(var(--c) / 0.02) calc(var(--L) * 0.96), rgb(var(--c) / 0) var(--L);
+  }
+  .scrim-top {
+    background-image: linear-gradient(to bottom, var(--ramp));
+  }
+  .scrim-bottom {
+    --L: var(--scrim-end, 45%);
+    background-image: linear-gradient(to top, var(--ramp));
+  }
+  /* Band: full from --band-start to --band-end (the text block), fading out over 25 % of the frame */
+  .scrim-band {
+    top: 0;
+    bottom: 0;
+    --f: 25lvh;
+    --s: var(--band-start, 35%);
+    --e: var(--band-end, 65%);
+    background-image: linear-gradient(
+      to bottom,
+      rgb(var(--c) / 0) calc(var(--s) - var(--f)),
+      rgb(var(--c) / 0.04) calc(var(--s) - var(--f) * 0.85),
+      rgb(var(--c) / 0.16) calc(var(--s) - var(--f) * 0.7),
+      rgb(var(--c) / 0.35) calc(var(--s) - var(--f) * 0.55),
+      rgb(var(--c) / 0.6) calc(var(--s) - var(--f) * 0.4),
+      rgb(var(--c) / 0.82) calc(var(--s) - var(--f) * 0.25),
+      rgb(var(--c) / 0.96) calc(var(--s) - var(--f) * 0.1),
+      rgb(var(--c) / 1) var(--s),
+      rgb(var(--c) / 1) var(--e),
+      rgb(var(--c) / 0.96) calc(var(--e) + var(--f) * 0.1),
+      rgb(var(--c) / 0.82) calc(var(--e) + var(--f) * 0.25),
+      rgb(var(--c) / 0.6) calc(var(--e) + var(--f) * 0.4),
+      rgb(var(--c) / 0.35) calc(var(--e) + var(--f) * 0.55),
+      rgb(var(--c) / 0.16) calc(var(--e) + var(--f) * 0.7),
+      rgb(var(--c) / 0.04) calc(var(--e) + var(--f) * 0.85),
+      rgb(var(--c) / 0) calc(var(--e) + var(--f))
+    );
+  }
+</style>

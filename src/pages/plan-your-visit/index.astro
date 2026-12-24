@@ -1,0 +1,91 @@
+---
+/**
+ * CMP-003 PlanPage (/plan-your-visit/) — STB-002: composition SCN-047, title SCN-048 before the
+ * image band on #F4F1EA, band SCN-052 (EXP-008) via MediaLayer with no text on it, three
+ * InfoSections, back link SCN-053.
+ * Dark header (ANI-014). Entry animation ANI-013.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MediaLayer from '../../components/MediaLayer.astro';
+import InfoSection from '../../components/InfoSection.astro';
+import c from '../../content/plan.json';
+import { BASE_COLOR, media, url } from '../../config';
+
+// FE-019: the image band is preloaded and is the first media request; LCP is the title or the band
+const preload = [
+  { media: '(orientation: portrait)', type: 'image/avif', href: media('vbs-ast-017-band-small.avif') },
+  {
+    media: '(orientation: landscape)',
+    type: 'image/avif',
+    imagesrcset: `${media('vbs-ast-017-band-large.avif')} 2560w`,
+    imagesizes: '100vw',
+  },
+];
+---
+
+<BaseLayout
+  page="plan"
+  title={c.meta.title}
+  description={c.meta.description}
+  headerTone="dark"
+  headerScrim="plan"
+  footerTone="dark"
+  footerBackground={BASE_COLOR.plan}
+  htmlBackground={BASE_COLOR.plan}
+  preload={preload}
+>
+  <div class="title-wrap">
+    <h1 class="page-title t-title">{c.title}</h1>
+  </div>
+  <div class="band" style={`background-color: ${BASE_COLOR.scene3}`}>
+    <MediaLayer ast="ast-017" kind="band" alt={c.bandAlt} priority="high" />
+  </div>
+  <div class="sections">
+    {c.sections.map((s) => <InfoSection id={s.id} heading={s.heading} body={s.body} />)}
+    <p class="back">
+      <a class="t-action" href={url('')}>{c.back}</a>
+    </p>
+  </div>
+
+  <script>
+    import '../../scripts/plan';
+  </script>
+</BaseLayout>
+
+<style>
+  /* SCN-047: band 40 % of the large frame, 30 % of the small frame */
+  .band {
+    position: relative;
+    height: 40vh;
+    overflow: hidden;
+  }
+  @media (orientation: portrait) {
+    .band {
+      height: 30vh;
+    }
+  }
+  /* SCN-048: the title sits before the band, on #F4F1EA, below the (non-fixed) header */
+  .title-wrap {
+    background: #f4f1ea;
+    color: #1e1c1a;
+    padding: calc(var(--header-top) * 2 + 52px) var(--margin) calc(var(--space) * 1.5);
+  }
+  .page-title {
+    /* SCN-047: starts on the same left edge as the 680 px text column of the sections */
+    margin: 0 0 0 max(0px, calc((100% - 680px) / 2));
+  }
+  .sections {
+    background: #f4f1ea;
+    color: #1e1c1a;
+    padding: calc(var(--space) * 2.5) var(--margin) calc(var(--space) * 3);
+  }
+  .back {
+    max-width: 680px;
+    margin: calc(var(--space) * 2.5) auto 0;
+  }
+  .back a {
+    display: inline-block;
+    padding: 10px 0;
+    text-underline-offset: 0.2em;
+  }
+</style>

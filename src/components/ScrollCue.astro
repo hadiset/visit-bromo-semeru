@@ -1,0 +1,35 @@
+---
+/** CMP-009 ScrollCue — "Scroll to begin" (SCN-005). Decorative for screen readers: not clickable. */
+interface Props {
+  text: string;
+  /** CMP-018: the scene tone layer that serves the cue */
+  scrim?: string;
+}
+const { text, scrim } = Astro.props;
+---
+
+<div class="scroll-cue t-small" data-cue aria-hidden="true" data-settle>
+  <span class="scroll-cue-inner" data-cue-loop data-scrim-text={scrim}>{text}</span>
+</div>
+
+<style>
+  /* SCN-005: centre bottom, above the ridge (12 % bottom large / 10 % small) */
+  .scroll-cue {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 72vh; /* above the ridge, over the clouds of AST-012 */
+    max-width: none;
+    text-align: center;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .scroll-cue-inner {
+    display: inline-block;
+  }
+  @media (orientation: portrait) {
+    .scroll-cue {
+      top: 68vh;
+    }
+  }
+</style>

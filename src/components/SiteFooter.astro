@@ -1,0 +1,21 @@
+---
+/** CMP-013 SiteFooter — AI disclosure (SCN-059), caption size, after the last content, no links. */
+import shared from '../content/shared.json';
+interface Props {
+  tone: 'light' | 'dark';
+  background: string;
+}
+const { tone, background } = Astro.props;
+---
+
+<footer class:list={['site-footer', `tone-${tone}`]} style={`background-color: ${background}`}>
+  <p class="t-small">{shared.footer}</p>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    z-index: 1;
+    padding: calc(var(--space) * 2) var(--margin);
+  }
+</style>

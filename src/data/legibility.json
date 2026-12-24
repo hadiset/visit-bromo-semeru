@@ -1,0 +1,99 @@
+{
+  "_note": "SCN-060 / CMP-018 tone layers: one core opacity per layer per composition (large = landscape, small = portrait) from the FE-028 measurement. 0 in both = not rendered. header = the SiteHeader band per scroll state, used only where the scene has no top layer in the header's tone.",
+  "layers": {
+    "s1-top": {
+      "variant": "top",
+      "tone": "dark",
+      "large": 0.45,
+      "small": 0.5
+    },
+    "s1-bottom": {
+      "variant": "bottom",
+      "tone": "dark",
+      "large": 0.05,
+      "small": 0.05
+    },
+    "s2-top": {
+      "variant": "top",
+      "tone": "dark",
+      "large": 0.75,
+      "small": 0.7
+    },
+    "s2-pane-top": {
+      "variant": "top",
+      "tone": "dark",
+      "large": 0.75,
+      "small": 0
+    },
+    "s3-top": {
+      "variant": "top",
+      "tone": "dark",
+      "large": 0.55,
+      "small": 0.45
+    },
+    "s4-top": {
+      "variant": "top",
+      "tone": "light",
+      "large": 0.5,
+      "small": 0.2
+    },
+    "s4-bottom": {
+      "variant": "bottom",
+      "tone": "light",
+      "large": 0.25,
+      "small": 0.3
+    },
+    "s5-top": {
+      "variant": "top",
+      "tone": "light",
+      "large": 0,
+      "small": 0
+    },
+    "s6-band": {
+      "variant": "band",
+      "tone": "light",
+      "large": 0.3,
+      "small": 0.15
+    },
+    "mk-bottom": {
+      "variant": "bottom",
+      "tone": "light",
+      "large": 0,
+      "small": 0.65
+    }
+  },
+  "header": {
+    "s1": {
+      "large": 0,
+      "small": 0
+    },
+    "s2": {
+      "large": 0,
+      "small": 0
+    },
+    "s3": {
+      "large": 0.05,
+      "small": 0.05
+    },
+    "s4": {
+      "large": 0.2,
+      "small": 0.3
+    },
+    "s5": {
+      "large": 0,
+      "small": 0
+    },
+    "s6": {
+      "large": 0,
+      "small": 0
+    },
+    "plan": {
+      "large": 0,
+      "small": 0
+    },
+    "madakaripura": {
+      "large": 0.15,
+      "small": 0.6
+    }
+  }
+}
